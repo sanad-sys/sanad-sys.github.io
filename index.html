@@ -90,9 +90,27 @@ html.dk #psh .pn{background:#15211D;color:#E6EEEA}html.dk #psh p,html.dk #psh .n
 #bio .bl{font-size:42px;line-height:1}#bio h3{margin:10px 0 6px;font-size:18px}#bio p{margin:0 0 18px;color:#5C6B66;font-size:14px;line-height:1.7}
 #bio button{display:block;width:100%;height:52px;border-radius:16px;border:none;font:inherit;font-size:16px;font-weight:600}#bio .y{background:#0B5D4B;color:#fff}#bio .n{background:none;color:#5C6B66;margin-top:6px;font-weight:400}
 html.dk #bio .pn{background:#15211D;color:#E6EEEA}html.dk #bio p,html.dk #bio .n{color:#9AABA4}
+/* الغلاف v11: نافذة «تبغى تطلع من سند؟» لزر الرجوع (وسط الشاشة · تختفي بعد ٣ ثواني) — نفس الشكل بالنهاري والليلي */
+#ex{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(4,14,11,.6)}
+#ex.show{display:flex}
+#ex .cd{position:relative;width:100%;max-width:320px;box-sizing:border-box;padding:26px 20px 22px;border-radius:24px;background:linear-gradient(165deg,#13392F,#0B231D);border:1px solid rgba(159,225,203,.2);box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);color:#EEF6F2;text-align:center;font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;overflow:hidden;animation:exi .22s cubic-bezier(.2,.8,.2,1)}
+#ex h2{margin:0;font-size:19px;font-weight:700;line-height:1.5}
+#ex p{margin:6px 0 20px;font-size:13.5px;font-weight:500;line-height:1.6;color:#9FC2B6}
+#ex .bt{display:flex;gap:10px}
+#ex button{flex:1;min-height:48px;padding:0 12px;border-radius:14px;font-family:inherit;font-size:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+#ex button:active{transform:scale(.97)}
+#ex button:focus-visible{outline:2px solid #9FE1CB;outline-offset:2px}
+#ex .st{border:1px solid #23A985;background:#0F7D62;color:#fff;font-weight:700}
+#ex .lv{border:1px solid rgba(238,246,242,.22);background:transparent;color:#D6E6E0;font-weight:500}
+#ex .tm{position:absolute;left:0;right:0;bottom:0;height:3px;background:#C9A24D;transform-origin:right;animation:ext 3s linear forwards}
+@keyframes exi{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes ext{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+#exh{position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:61;max-width:340px;margin:0 auto;box-sizing:border-box;padding:12px 16px;border-radius:14px;background:#0B231D;border:1px solid rgba(159,225,203,.2);color:#EEF6F2;font:500 14px/1.6 'IBM Plex Sans Arabic',system-ui,sans-serif;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.35);display:none}
+#exh.show{display:block}
+@media (prefers-reduced-motion:reduce){#ex .cd{animation:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Aref+Ruqaa:wght@700&family=IBM+Plex+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="splash" aria-label="سند">
@@ -118,6 +136,8 @@ html.dk #bio .pn{background:#15211D;color:#E6EEEA}html.dk #bio p,html.dk #bio .n
 
 <div id="bio" role="dialog" aria-modal="true"><div class="pn"><div class="bl">👆</div><h3 id="bioT"></h3><p id="bioP"></p><button class="y" id="bioY"></button><button class="n" id="bioN"></button></div></div>
 <div id="psh" role="dialog" aria-modal="true"><div class="pn"><div class="bl">🔔</div><h3 id="pshT"></h3><p id="pshP"></p><button class="y" id="pshY"></button><button class="n" id="pshN"></button></div></div>
+<div id="ex" role="alertdialog" aria-modal="true" aria-labelledby="exT" aria-describedby="exP"><div class="cd"><h2 id="exT">تبغى تطلع من سند؟</h2><p id="exP">اضغط رجوع مرة ثانية للخروج</p><div class="bt"><button class="st" id="exS" type="button">بقاء</button><button class="lv" id="exL" type="button">خروج</button></div><i class="tm" aria-hidden="true"></i></div></div>
+<div id="exh" role="status" aria-live="polite"></div>
 <script>
 (function () {
   'use strict';
@@ -253,8 +273,19 @@ html.dk #bio .pn{background:#15211D;color:#E6EEEA}html.dk #bio p,html.dk #bio .n
   function reloadApp(msg) { showSplash(msg); loadApp(); }
   rt.addEventListener('click', function () { tries = 0; reloadApp(); });
 
+  /* الغلاف v11: الصفحة انفتحت من جديد وهي واقفة على «حارس الرجوع» (أندرويد سكّرها بالخلفية · إعادة تشغيل · تحديث):
+     الخانة اللي تحته من الفتحة القديمة، والرجوع لها يعيد تحميل سند بدل ما يسأل ← نرجع لها الحين قبل ما نحمّل سند (مرة وحدة) */
+  var reG = false;
+  try {
+    if (history.state && history.state.sanadG) {
+      reG = window.navigation && navigation.currentEntry ? navigation.currentEntry.index > 0 : history.length > 1;
+      if (reG) history.back(); else history.replaceState(null, '');
+    }
+  } catch (x) { reG = false; }
+
   /* بدون نت: رسالة واضحة بدل صفحة خطأ */
   if (navigator.onLine === false) { document.getElementById('off').classList.add('show'); hideSplash(); }
+  else if (reG) setTimeout(loadApp, 1200);   // لو الرجوع ما صار نكمّل عادي
   else loadApp();
 
   /* v8: الرجوع للتطبيق بعد فترة — أندرويد ممكن يسكّر إطار سند بالخلفية (الذاكرة) والغلاف يبقى ← شاشة فاضية لين تسكّر التطبيق.
@@ -327,6 +358,92 @@ html.dk #bio .pn{background:#15211D;color:#E6EEEA}html.dk #bio p,html.dk #bio .n
     clean.catch(function () {}).then(function () { setTimeout(go, Math.max(0, wait - (Date.now() - t0))); });
     setTimeout(go, wait + 2500);   // لو المسح علّق
   });
+
+  /* ═══ الغلاف v11: حارس زر الرجوع — «تبغى تطلع من سند؟» ═══
+     أندرويد: زر الرجوع بالتطبيق المثبّت كان يطلّع من سند على طول. الحين نحط «حارس» بسجل الصفحة (pushState) عند الفتح،
+     وفي كروم بعد أول لمسة (كروم يتخطّى الخانة اللي تنضاف قبل أي لمسة — ولو انضافت قبلها تخرّب الحارس).
+     الرجوع (popstate) ← نسأل سند (back?) وننتظر ١٥٠ms: سكّر شاشة فرعية (back-handled) ← نرجّع الحارس بس ·
+     ما رد أو قال exit? ← النافذة. النافذة: «بقاء» أو ٣ ثواني ← تختفي ونرجّع الحارس · «خروج» أو رجوع ثاني ← يطلع.
+     وقت النافذة نكون على أساس الصفحة (بدون حارس) ← الرجوع الثاني يطلّع على طول حتى بالتطبيق المثبّت.
+     نرجّع الحارس بـ history.forward() (نفس الخانة) بدل pushState جديد: السجل ما يكبر، وكروم ما يتخطّاها */
+  var GS = { sanadG: 1 }, UA = navigator.userActivation, gReady = !UA || !!UA.hasBeenActive, gFwd = false, gChk = 0, gPoll = 0;
+  var exBox = document.getElementById('ex'), exHint = document.getElementById('exh'), exOpen = false, exT = 0, exHT = 0, leaving = false, ask = null;
+  function onG() { try { return !!(history.state && history.state.sanadG); } catch (x) { return false; } }
+  function arm() {
+    if (!gReady || exOpen || leaving || onG() || document.getElementById('off').classList.contains('show')) return;
+    clearTimeout(gChk);
+    if (gFwd) {   // الحارس قدّامنا (رجعنا منه) ← نرجع له
+      try { history.forward(); } catch (x) {}
+      gChk = setTimeout(function () { if (!onG() && !exOpen && !leaving) { gFwd = false; arm(); } }, 400);   // ما وصلنا له (انمسح) ← حارس جديد
+      return;
+    }
+    try { history.pushState(GS, ''); } catch (x) {}
+  }
+  function gTouch() {   // أول لمسة (حتى داخل إطار سند — توصل هالصفحة) ← نحط الحارس
+    if (gReady || !UA.hasBeenActive) return;
+    gReady = true; clearInterval(gPoll); arm();
+  }
+  if (!gReady) gPoll = setInterval(gTouch, 250);
+  window.addEventListener('popstate', function () {
+    if (onG()) { gFwd = false; clearTimeout(gChk); return; }   // وصلنا للحارس (history.forward)
+    gFwd = true;
+    if (leaving || ask) return;
+    if (exOpen) { exLeave(); return; }   // النافذة مفتوحة والرجوع لقى خانة وراها ← نكمّل للخروج
+    onBack();
+  });
+  function onBack() {
+    if (document.getElementById('bio').classList.contains('show')) { document.getElementById('bioN').click(); arm(); return; }   // لوحات الغلاف: الرجوع يسكّرها
+    if (document.getElementById('psh').classList.contains('show')) { document.getElementById('pshN').click(); arm(); return; }
+    if (!appUp || !document.getElementById('app')) { exShow(); return; }
+    var id = 'b' + Date.now();
+    ask = { id: id, t: setTimeout(function () { ask = null; exShow(); }, 150) };
+    toApp({ sanad: 'back?', id: id });
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!d || !ask || (d.sanad !== 'back-handled' && d.sanad !== 'exit?') || !fromApp(e)) return;
+    if (d.id && d.id !== ask.id) return;
+    clearTimeout(ask.t); ask = null;
+    if (d.sanad === 'back-handled') arm(); else exShow();
+  });
+  function exShow() {
+    if (exOpen || leaving) return;
+    exOpen = true; clearTimeout(exT);
+    exBox.classList.add('show');
+    exT = setTimeout(exStay, 3000);
+  }
+  function exStay() {   // «بقاء» · مرّت ٣ ثواني · ضغط برّا البطاقة
+    clearTimeout(exT); if (!exOpen) return;
+    exOpen = false; exBox.classList.remove('show');
+    arm();
+  }
+  function exLeave() {
+    clearTimeout(exT); exOpen = false; exBox.classList.remove('show');
+    leaving = true;
+    try { window.close(); } catch (x) {}
+    try { history.back(); } catch (x) {}
+    clearTimeout(exHT);
+    exHT = setTimeout(function () {   // ما طلعنا: التطبيق المثبّت ما يسمح للصفحة تسكّر نفسها ← زر الرجوع يطلّع (ما فيه حارس)
+      if (document.hidden) return;
+      exHint.textContent = 'اضغط زر الرجوع للخروج'; exHint.classList.add('show');
+      exHT = setTimeout(function () { exHint.classList.remove('show'); leaving = false; arm(); }, 3000);
+    }, 450);
+  }
+  document.getElementById('exS').addEventListener('click', exStay);
+  document.getElementById('exL').addEventListener('click', exLeave);
+  exBox.addEventListener('click', function (e) { if (e.target === exBox) exStay(); });
+  document.addEventListener('keydown', function (e) { if (exOpen && e.key === 'Escape') exStay(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (exOpen) { clearTimeout(exT); exOpen = false; exBox.classList.remove('show'); } return; }
+    if (leaving) { clearTimeout(exHT); exHint.classList.remove('show'); leaving = false; }
+    arm();   // رجع للتطبيق ← الحارس يرجع
+  });
+  var exFont = false;   // خط النافذة يجهز بالخلفية عشان تطلع بخطها من أول مرة
+  window.addEventListener('message', function (e) {
+    if (exFont || !e.data || e.data.sanad !== 'ready' || !document.fonts || !document.fonts.load) return;
+    exFont = true;
+    setTimeout(function () { try { document.fonts.load('700 16px "IBM Plex Sans Arabic"', 'تبغى تطلع من سند؟ بقاء').catch(function () {}); document.fonts.load('500 14px "IBM Plex Sans Arabic"', 'اضغط رجوع خروج').catch(function () {}); } catch (x) {} }, 1500);
+  });
+  if (!reG) arm();
 
   /* الاهتزاز: النظام داخل إطار قوقل يطلبه من هنا (المتصفح يمنعه داخل الإطارات) */
   /* إطار قوقل ممكن يوصل بأصل "null" (إطار معزول)، فنقبل الرسالة من أي مصدر —

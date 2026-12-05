@@ -1,6 +1,6 @@
 /* سند — يحفظ صفحة الغلاف والأيقونات في الجوال عشان تفتح بسرعة
    (بيانات النظام نفسها ما تنحفظ هنا، تروح للشيت مباشرة) */
-var CACHE = 'sanad-v10';   // v9.84: اهتزاز التعاميم · v9.87: الضغط على الإشعار يفتح مكانه
+var CACHE = 'sanad-v11';   // v9.84: اهتزاز التعاميم · v9.87: الضغط على الإشعار يفتح مكانه · v11: حارس زر الرجوع («تبغى تطلع من سند؟»)
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', function (e) {

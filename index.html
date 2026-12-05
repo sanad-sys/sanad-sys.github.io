@@ -95,13 +95,12 @@ html.dk #bio .pn{background:#15211D;color:#E6EEEA}html.dk #bio p,html.dk #bio .n
 #ex.show{display:flex}
 #ex .cd{position:relative;width:100%;max-width:320px;box-sizing:border-box;padding:26px 20px 22px;border-radius:24px;background:linear-gradient(165deg,#13392F,#0B231D);border:1px solid rgba(159,225,203,.2);box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);color:#EEF6F2;text-align:center;font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;overflow:hidden;animation:exi .22s cubic-bezier(.2,.8,.2,1)}
 #ex h2{margin:0;font-size:19px;font-weight:700;line-height:1.5}
-#ex p{margin:6px 0 20px;font-size:13.5px;font-weight:500;line-height:1.6;color:#9FC2B6}
+#ex p{margin:8px 0 20px;font-size:15px;font-weight:500;line-height:1.6;color:#CFE3DB}
 #ex .bt{display:flex;gap:10px}
 #ex button{flex:1;min-height:48px;padding:0 12px;border-radius:14px;font-family:inherit;font-size:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
 #ex button:active{transform:scale(.97)}
 #ex button:focus-visible{outline:2px solid #9FE1CB;outline-offset:2px}
 #ex .st{border:1px solid #23A985;background:#0F7D62;color:#fff;font-weight:700}
-#ex .lv{border:1px solid rgba(238,246,242,.22);background:transparent;color:#D6E6E0;font-weight:500}
 #ex .tm{position:absolute;left:0;right:0;bottom:0;height:3px;background:#C9A24D;transform-origin:right;animation:ext 3s linear forwards}
 @keyframes exi{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @keyframes ext{from{transform:scaleX(1)}to{transform:scaleX(0)}}
@@ -136,7 +135,7 @@ html.dk #bio .pn{background:#15211D;color:#E6EEEA}html.dk #bio p,html.dk #bio .n
 
 <div id="bio" role="dialog" aria-modal="true"><div class="pn"><div class="bl">👆</div><h3 id="bioT"></h3><p id="bioP"></p><button class="y" id="bioY"></button><button class="n" id="bioN"></button></div></div>
 <div id="psh" role="dialog" aria-modal="true"><div class="pn"><div class="bl">🔔</div><h3 id="pshT"></h3><p id="pshP"></p><button class="y" id="pshY"></button><button class="n" id="pshN"></button></div></div>
-<div id="ex" role="alertdialog" aria-modal="true" aria-labelledby="exT" aria-describedby="exP"><div class="cd"><h2 id="exT">تبغى تطلع من سند؟</h2><p id="exP">اضغط رجوع مرة ثانية للخروج</p><div class="bt"><button class="st" id="exS" type="button">بقاء</button><button class="lv" id="exL" type="button">خروج</button></div><i class="tm" aria-hidden="true"></i></div></div>
+<div id="ex" role="alertdialog" aria-modal="true" aria-labelledby="exT" aria-describedby="exP"><div class="cd"><h2 id="exT">تبغى تطلع من سند؟</h2><p id="exP">اضغط زر الرجوع مرة ثانية للخروج</p><div class="bt"><button class="st" id="exS" type="button">بقاء</button></div><i class="tm" aria-hidden="true"></i></div></div>
 <div id="exh" role="status" aria-live="polite"></div>
 <script>
 (function () {
@@ -363,8 +362,9 @@ html.dk #bio .pn{background:#15211D;color:#E6EEEA}html.dk #bio p,html.dk #bio .n
      أندرويد: زر الرجوع بالتطبيق المثبّت كان يطلّع من سند على طول. الحين نحط «حارس» بسجل الصفحة (pushState) عند الفتح،
      وفي كروم بعد أول لمسة (كروم يتخطّى الخانة اللي تنضاف قبل أي لمسة — ولو انضافت قبلها تخرّب الحارس).
      الرجوع (popstate) ← نسأل سند (back?) وننتظر ١٥٠ms: سكّر شاشة فرعية (back-handled) ← نرجّع الحارس بس ·
-     ما رد أو قال exit? ← النافذة. النافذة: «بقاء» أو ٣ ثواني ← تختفي ونرجّع الحارس · «خروج» أو رجوع ثاني ← يطلع.
+     ما رد أو قال exit? ← النافذة. النافذة: «بقاء» أو ٣ ثواني ← تختفي ونرجّع الحارس · رجوع ثاني ← يطلع.
      وقت النافذة نكون على أساس الصفحة (بدون حارس) ← الرجوع الثاني يطلّع على طول حتى بالتطبيق المثبّت.
+     ما فيه زر «خروج»: التطبيق المثبّت ما يسمح للصفحة تسكّر نفسها — الخروج بزر الرجوع بس.
      نرجّع الحارس بـ history.forward() (نفس الخانة) بدل pushState جديد: السجل ما يكبر، وكروم ما يتخطّاها */
   var GS = { sanadG: 1 }, UA = navigator.userActivation, gReady = !UA || !!UA.hasBeenActive, gFwd = false, gChk = 0, gPoll = 0;
   var exBox = document.getElementById('ex'), exHint = document.getElementById('exh'), exOpen = false, exT = 0, exHT = 0, leaving = false, ask = null;
@@ -416,20 +416,18 @@ html.dk #bio .pn{background:#15211D;color:#E6EEEA}html.dk #bio p,html.dk #bio .n
     exOpen = false; exBox.classList.remove('show');
     arm();
   }
-  function exLeave() {
+  function exLeave() {   // رجوع ثاني والنافذة مفتوحة، وتحت الأساس خانة ثانية من نفس الصفحة (نادر) ← نكمّل رجوع للخروج
     clearTimeout(exT); exOpen = false; exBox.classList.remove('show');
     leaving = true;
-    try { window.close(); } catch (x) {}
     try { history.back(); } catch (x) {}
     clearTimeout(exHT);
-    exHT = setTimeout(function () {   // ما طلعنا: التطبيق المثبّت ما يسمح للصفحة تسكّر نفسها ← زر الرجوع يطلّع (ما فيه حارس)
+    exHT = setTimeout(function () {   // ما طلعنا (وصلنا أول خانة) ← زر الرجوع يطلّع (ما فيه حارس)
       if (document.hidden) return;
       exHint.textContent = 'اضغط زر الرجوع للخروج'; exHint.classList.add('show');
       exHT = setTimeout(function () { exHint.classList.remove('show'); leaving = false; arm(); }, 3000);
     }, 450);
   }
   document.getElementById('exS').addEventListener('click', exStay);
-  document.getElementById('exL').addEventListener('click', exLeave);
   exBox.addEventListener('click', function (e) { if (e.target === exBox) exStay(); });
   document.addEventListener('keydown', function (e) { if (exOpen && e.key === 'Escape') exStay(); });
   document.addEventListener('visibilitychange', function () {
@@ -441,7 +439,7 @@ html.dk #bio .pn{background:#15211D;color:#E6EEEA}html.dk #bio p,html.dk #bio .n
   window.addEventListener('message', function (e) {
     if (exFont || !e.data || e.data.sanad !== 'ready' || !document.fonts || !document.fonts.load) return;
     exFont = true;
-    setTimeout(function () { try { document.fonts.load('700 16px "IBM Plex Sans Arabic"', 'تبغى تطلع من سند؟ بقاء').catch(function () {}); document.fonts.load('500 14px "IBM Plex Sans Arabic"', 'اضغط رجوع خروج').catch(function () {}); } catch (x) {} }, 1500);
+    setTimeout(function () { try { document.fonts.load('700 16px "IBM Plex Sans Arabic"', 'تبغى تطلع من سند؟ بقاء').catch(function () {}); document.fonts.load('500 15px "IBM Plex Sans Arabic"', 'اضغط زر الرجوع مرة ثانية للخروج').catch(function () {}); } catch (x) {} }, 1500);
   });
   if (!reG) arm();
 
